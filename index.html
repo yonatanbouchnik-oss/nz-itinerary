@@ -481,7 +481,7 @@ var SEED=[
 {"id":"sd12","m":"nzeta-shoval","k":"pre","d":"","c":"ויזות","t":"NZeTA + אגרת IVL לניו זילנד - שובל בלבד","cur":"NZD","a":117,"p":"שובל","pe":true,"n":"שובל שילמה עבור עצמה. תאריך תשלום לא צוין."},
 {"id":"sd13","m":"tongariro-upgrade","k":"pre","d":"2026-11-04","c":"לינה","t":"Tongariro - תוספת מעבר מקמפינג ל-Waihohonu Hut, לילה 24-25.12.26 (2 אנשים)","cur":"NZD","a":76,"p":"יהונתן","n":"קמפינג קודם 56 NZD זוכה והוחלף בבקתת Waihohonu בעלות 132 NZD. הפרש 76 NZD שולם. יחד עם התשלום המקורי 320 NZD: סה״כ 396 NZD ל-3 בקתות, לא חיוב נוסף של 396."},
 {id:"sd14",m:"wizz-bag",k:"pre",d:"2026-11-28",c:"טיסות",t:"מזוודה נוספת 20 ק״ג בטיסת Wizz Air תל אביב ← בודפשט 5.12",cur:"EUR",a:79,p:"יהונתן",n:"שולם 28.11.26 לפי אישור Wizz (תאריך תנועה, לא חיוב כרטיס). המשלם יהונתן לפי דיווחו; האישור אינו מייחס את המזוודה לנוסע מסוים."},
-{id:"sd15",m:"wizz-seat",k:"pre",d:"2026-12-04",c:"טיסות",t:"בחירת כיסאות בטיסת Wizz Air תל אביב ← בודפשט 5.12 (מושבים 14D + 14E)",cur:"EUR",a:26,p:"יהונתן",n:"26€ דמי בחירת כיסא לשני הנוסעים. שולם 4.12.26 לפי אישור Wizz (תאריך תנועה). שיוך המשלם ליהונתן לפי הקשר ההזמנה, לא אומת במפורש."},{id:"sd16",m:"van",k:"pre",d:"2026-12-11",c:"תחבורה",t:"וואן לטיול (קמפרוואן) - חצי ראשון",cur:"USD",a:2450,p:"יהונתן",n:"סה״כ 4,900 USD; כל אחד שילם 2,450 USD. לפי דיווח יהונתן 11.12.26."},{id:"sd17",m:"van",k:"pre",d:"2026-12-11",c:"תחבורה",t:"וואן לטיול (קמפרוואן) - חצי שני",cur:"USD",a:2450,p:"שובל",n:"סה״כ 4,900 USD; כל אחד שילם 2,450 USD. לפי דיווח יהונתן 11.12.26."}];
+{id:"sd15",m:"wizz-seat",k:"pre",d:"2026-12-04",c:"טיסות",t:"בחירת כיסאות בטיסת Wizz Air תל אביב ← בודפשט 5.12 (מושבים 14D + 14E)",cur:"EUR",a:26,p:"יהונתן",n:"26€ דמי בחירת כיסא לשני הנוסעים. שולם 4.12.26 לפי אישור Wizz (תאריך תנועה). שיוך המשלם ליהונתן לפי הקשר ההזמנה, לא אומת במפורש."},];
 var rows=gj("nzExp2",[]),cfg=gj("nzCfg2",{}),DB=null,bm=(nzIso()>="2026-12-09")?"trip":"pre";
 function nz(x){return String(x==null?"":x).toLowerCase().replace(/\s+/g," ").trim();}
 /* Published rows are authoritative on refresh. Keep stable IDs across edits and never reuse a deleted ID. Other local rows and settings are preserved. */
@@ -564,27 +564,54 @@ var cashRows=gj("nzCash1",[]);
  cashRows=local.concat(CASH_SEED.map(function(r){return Object.assign({},r);}));
  sj("nzCashPub",Object.keys(known));sj("nzCash1",cashRows);
 })();
+var SPENT_SEED=[
+{id:"s01",who:"יהונתן",cur:"USD",a:2450,d:"2026-12-11",t:"וואן לטיול (קמפרוואן) - חצי ראשון"},
+{id:"s02",who:"שובל",cur:"USD",a:2450,d:"2026-12-11",t:"וואן לטיול (קמפרוואן) - חצי שני"},
+{id:"s03",who:"יהונתן",cur:"ILS",a:350,d:"2026-12-12",t:"ציוד קמפינג ובית מיד שנייה (אוקלנד)"}];
+var spentRows=gj("nzCashSp1",[]);
+(function(){
+ var prior=gj("nzCashSpPub",[]);if(!Array.isArray(prior))prior=[];
+ var known={};prior.forEach(function(id){known[id]=true;});
+ SPENT_SEED.forEach(function(r){known[r.id]=true;});
+ var local=Array.isArray(spentRows)?spentRows.filter(function(x){return x&&!known[x.id];}):[];
+ spentRows=local.concat(SPENT_SEED.map(function(r){return Object.assign({},r);}));
+ sj("nzCashSpPub",Object.keys(known));sj("nzCashSp1",spentRows);
+})();
+function spSave(){sj("nzCashSp1",spentRows);}
 function cSave(){sj("nzCash1",cashRows);}
-h("h4",{},cwrap,"💵 מזומן שהבאנו לטיול");
-h("p",{className:"foot"},cwrap,"תיעוד בלבד: כמה מזומן כל אחד הביא לטיול, לפי מטבע - לא הוצאה. כשנחזור סופרים מה נשאר ויודעים כמה בזבזנו. סכומים שפורסמו דרכי מתעדכנים ברענון. שינויים ישירים כאן נשמרים רק במכשיר; שינויים לסכומים שפורסמו יוחלפו ברענון. לעדכון משותף: דרך הוואטסאפ של יהונתן.");
+h("h4",{},cwrap,"💵 מזומן: הבאנו, הוצאנו, נשאר");
+h("p",{className:"foot"},cwrap,"רישום המזומן שהבאנו לטיול וההוצאות ששולמו ממנו. נשאר = הבאנו פחות הוצאנו, לכל אחד בנפרד. הוצאות המזומן הן חלק מהוצאות הטיול. סכומים שפורסמו דרכי מתעדכנים ברענון. שינויים ישירים כאן נשמרים רק במכשיר; שינויים לסכומים שפורסמו יוחלפו ברענון. לעדכון משותף: דרך הוואטסאפ של יהונתן.");
 var cf=h("div",{className:"bk"},cwrap),cl=h("div",{},cwrap);
 var ca=h("input",{type:"number",placeholder:"סכום",inputMode:"decimal"},cf),
  cc=h("select",{innerHTML:opts(CUR,"USD")},cf),
  cw=h("select",{innerHTML:opts(CASH_WHO)},cf),
  cbt=h("button",{className:"chip on"},cf,"הוסף");
 cbt.onclick=function(){if(!(+ca.value>0))return;cashRows.push({id:"lc"+Date.now(),who:cw.value,cur:cc.value,a:+ca.value});cSave();cRender();ca.value="";};
+var sf=h("div",{className:"bk"},cwrap);
+var st2=h("input",{placeholder:"תיאור ההוצאה"},sf),
+ sa=h("input",{type:"number",placeholder:"סכום",inputMode:"decimal"},sf),
+ sc=h("select",{innerHTML:opts(CUR,"NZD")},sf),
+ sw=h("select",{innerHTML:opts(CASH_WHO)},sf),
+ sbt=h("button",{className:"chip on"},sf,"הוסף הוצאת מזומן");
+sbt.onclick=function(){if(!(+sa.value>0)||!st2.value.trim())return;spentRows.push({id:"ls"+Date.now(),who:sw.value,cur:sc.value,a:+sa.value,d:nzIso(),t:st2.value.trim()});spSave();cRender();sa.value="";st2.value="";};
 function cRender(){
  cl.innerHTML="";
- var by={},curTot={},tot=0;
- cashRows.forEach(function(r){var v=ils(r.a,r.cur);by[r.who]=(by[r.who]||0)+v;curTot[r.cur]=(curTot[r.cur]||0)+(+r.a||0);tot+=v;});
- var s='<div class="tot">'+CASH_WHO.map(function(w){return '<div>'+E(w)+'<b>₪'+fm(by[w]||0)+'</b></div>';}).join("")+'</div>';
- s+='<p class="foot">סה״כ ≈₪'+fm(tot)+' לפי אותם שערים משוערים. לפי מטבע: '+Object.keys(curTot).map(function(k){return fm(curTot[k])+' '+k;}).join(" · ")+'.</p>';
+ var by={},sp={},tot=0,totSp=0;
+ cashRows.forEach(function(r){var v=ils(r.a,r.cur);by[r.who]=(by[r.who]||0)+v;tot+=v;});
+ spentRows.forEach(function(r){var v=ils(r.a,r.cur);sp[r.who]=(sp[r.who]||0)+v;totSp+=v;});
+ var s='<div class="tot">'+CASH_WHO.map(function(w){return '<div>'+E(w)+'<b>₪'+fm((by[w]||0)-(sp[w]||0))+'</b><span class="foot">הביא ₪'+fm(by[w]||0)+' · הוציא ₪'+fm(sp[w]||0)+'</span></div>';}).join("")+'</div>';
+ s+='<p class="foot">נשאר במזומן ≈₪'+fm(tot-totSp)+' (הבאנו ≈₪'+fm(tot)+' פחות הוצאנו ≈₪'+fm(totSp)+'). הערכה לפי אותם שערים.</p>';
  cl.innerHTML=s;
+ h("h4",{},cl,"הבאנו");
  cashRows.forEach(function(r){var d=h("div",{className:"bk"},cl),x=(+r.a).toLocaleString("he-IL");
   h("span",{},d,r.who+" · "+x+" "+r.cur+(r.cur!=="ILS"?" (≈₪"+fm(ils(r.a,r.cur))+")":"")+" ");
   h("select",{innerHTML:opts(CASH_WHO,r.who),onchange:function(){r.who=this.value;cSave();cRender();}},d);
   d.appendChild(btn("✕",function(){cashRows=cashRows.filter(function(y){return y.id!==r.id;});cSave();cRender();}));
   if(r.n)h("div",{className:"foot"},d,r.n);});
+ h("h4",{},cl,"הוצאנו במזומן");
+ spentRows.forEach(function(r){var d=h("div",{className:"bk"},cl),x=(+r.a).toLocaleString("he-IL");
+  h("span",{},d,(r.d?r.d+" · ":"")+r.who+" · "+(r.t?r.t+" · ":"")+x+" "+r.cur+(r.cur!=="ILS"?" (≈₪"+fm(ils(r.a,r.cur))+")":"")+" ");
+  d.appendChild(btn("✕",function(){spentRows=spentRows.filter(function(y){return y.id!==r.id;});spSave();cRender();}));});
 }
 cRender();
 /* ---- טעינות כרטיס Laya (איזור 3) ---- */
@@ -628,4 +655,4 @@ plus.insertBefore(bar,plus.firstChild);
 })();
 </script>
 </body>
-</html>
+                                                                                                                                                                                                                        </html>
