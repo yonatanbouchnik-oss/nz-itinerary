@@ -97,6 +97,24 @@ summary{font-weight:700;cursor:pointer}
 .bx textarea{width:100%;min-height:90px;direction:ltr}.bx pre{white-space:pre-wrap;font-size:.78rem;background:var(--bg);padding:8px;border-radius:8px}
 .warn{font-size:.74rem;color:var(--o);font-weight:700}.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .today h3{margin:0 0 6px}.today p{margin:5px 0;font-size:.92rem}.navb{display:inline-block;margin:3px 6px 0 0;font-size:.82rem;color:var(--p);text-decoration:none}
+
+#daysel,#daypicker button{font:inherit;color:var(--fg);cursor:pointer}
+#daysel{display:flex;align-items:center;gap:12px;min-height:44px;max-width:100%;padding:6px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:9px;background:var(--bg);text-align:start}
+#daysel::after{content:"";width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#daypicker{width:min(360px,calc(100% - 28px));max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);box-shadow:0 12px 44px #0005;overflow:hidden}
+#daypicker::backdrop{background:#0008}
+html:has(#daypicker[open]){overflow:hidden}
+.daypickhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px 4px 14px}
+#daypicker .daypickclose{width:44px;min-height:44px;border:0;background:transparent;font-size:1.4rem}
+#daypicker .daypickrow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:7px 12px;border:0;border-block-start:1px solid var(--line);background:var(--card);text-align:start}
+#daypicker .daypickrow[aria-pressed="true"]{background:var(--bg)}
+#daypicker .daypickrow[aria-current="date"]{font-weight:700;box-shadow:inset -3px 0 var(--b)}
+#daypicker .daypickmark{font-weight:700;margin-inline-start:.35em;white-space:nowrap}
+#daypicker .daypickcheck{visibility:hidden;font-weight:700}
+#daypicker [aria-pressed="true"] .daypickcheck{visibility:visible}
+#daypicker button:focus-visible{outline:2px solid var(--p);outline-offset:-3px}
+#daypickdays{position:relative;overflow-y:auto;overscroll-behavior:contain;max-height:min(316px,45vh)}
+#daypickdays{max-height:min(316px,45dvh)}
 .tabs{display:flex;gap:5px;margin:0 0 10px}.tab{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 2px;font:inherit;font-size:.74rem;cursor:pointer;white-space:nowrap}.tab.on{background:var(--b);color:#fff;border-color:var(--b)}.bx h4{margin:8px 0 2px}
 .tot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.tot div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:.8rem}.tot b{display:block;font-size:1.1rem}.bar{height:6px;background:var(--b);border-radius:3px;margin-top:2px}
 
@@ -408,7 +426,12 @@ function btn(t,fn){var b=document.createElement("button");b.className="chip";b.t
 var IDX={},ORDER=[];
 Object.keys(DAYS).forEach(function(i){DAYS[i].forEach(function(d,j){var k=d.d.split(" · ")[0];if(!IDX[k]){IDX[k]=[+i,j];ORDER.push(k);}});});
 function dayOf(k){var a=IDX[k];return DAYS[a[0]][a[1]];}
-function nzIso(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Pacific/Auckland",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+var TRIP_START="2026-12-09",TRIP_END="2027-02-20";
+var NZ_DATE=new Intl.DateTimeFormat("en-NZ",{timeZone:"Pacific/Auckland",year:"numeric",month:"2-digit",day:"2-digit"});
+function nzIso(){
+ var p={};NZ_DATE.formatToParts(new Date()).forEach(function(part){p[part.type]=part.value;});
+ return p.year+"-"+p.month+"-"+p.day;
+}
 function keyOf(iso){var a=iso.split("-");return(+a[2])+"."+(+a[1]);}
 function nav(p){return '<a class="navb" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+p[2]+','+p[3]+'">נווט: '+E(p[1])+' ‹</a>';}
 function hits(label,k){var m=/(\d+)(?:–(\d+))?\.(\d+)/.exec(label),q=k.split(".");if(!m||m[3]!==q[1])return false;var a=+m[1],b=m[2]?+m[2]:a;return +q[0]>=a&&+q[0]<=b;}
@@ -420,13 +443,68 @@ var BK=gj("nzBook",{});
 function bget(it){var r=BK[it.id]||{};return{st:r.st||it.seed,conf:r.conf||"",dl:r.dl||"",cx:r.cx||"",pc:r.pc||"",ok:!!r.ok,pend:(!r.st&&it.seed==="booked"&&!r.ok)};}
 function bset(id,o){BK[id]=Object.assign(BK[id]||{},o);sj("nzBook",BK);}
 var todayB=sec("היום"),hubB=sec("הזמנות"),budB=sec("תקציב");
-var sel=document.createElement("select");sel.id="daysel";sel.innerHTML='<option value="auto">אוטומטי (לפי היום בניו זילנד)</option>'+ORDER.map(function(k){return'<option value="'+k+'">'+E(dayOf(k).d)+'</option>';}).join("");
-var tbox=document.createElement("div");tbox.className="today";todayB.appendChild(sel);todayB.appendChild(tbox);
+var autoText="אוטומטי (לפי היום בניו זילנד)",picked="auto",lastNzDate="";
+var daysel=document.createElement("button");daysel.type="button";daysel.id="daysel";
+daysel.setAttribute("aria-haspopup","dialog");daysel.setAttribute("aria-controls","daypicker");
+var pickLabel=document.createElement("span");daysel.appendChild(pickLabel);
+var tbox=document.createElement("div");tbox.className="today";todayB.appendChild(daysel);todayB.appendChild(tbox);
+var picker=document.createElement("dialog");picker.id="daypicker";picker.setAttribute("aria-labelledby","daypicktitle");
+picker.innerHTML='<div class="daypickhead"><button type="button" class="daypickclose" aria-label="סגירה" autofocus>×</button><strong id="daypicktitle">בחירת תאריך</strong></div><div id="daypickauto"></div><div id="daypickdays" role="group" aria-label="תאריכי המסלול"></div>';
+todayB.appendChild(picker);
+var dayScroll=picker.querySelector("#daypickdays"),pickerRows={};
+function dayLabel(k,marked){
+ if(k==="auto")return autoText;
+ return '<bdi dir="ltr">'+E(k)+'</bdi>'+E(dayOf(k).d.slice(k.length))+(marked?' <span class="daypickmark">(היום)</span>':'');
+}
+function pickDay(k){picked=k;syncPicker(nzIso());picker.close();renderToday();}
+function addDay(k,where){
+ var b=document.createElement("button");b.type="button";b.className="daypickrow";
+ b.innerHTML='<span>'+dayLabel(k,false)+'</span><span class="daypickcheck" aria-hidden="true">✓</span>';
+ b.onclick=function(){pickDay(k);};where.appendChild(b);pickerRows[k]=b;
+}
+addDay("auto",picker.querySelector("#daypickauto"));
+ORDER.forEach(function(k){addDay(k,dayScroll);});
+function realTripDay(iso){var k=keyOf(iso);return iso>=TRIP_START&&iso<=TRIP_END&&IDX[k]?k:null;}
+function syncPicker(iso){
+ var current=realTripDay(iso);
+ Object.keys(pickerRows).forEach(function(k){
+  var b=pickerRows[k],marked=k===current;
+  b.setAttribute("aria-pressed",String(k===picked));
+  if(marked!==b.hasAttribute("aria-current")){
+   if(marked)b.setAttribute("aria-current","date");else b.removeAttribute("aria-current");
+   b.firstChild.innerHTML=dayLabel(k,marked);
+  }
+ });
+ pickLabel.innerHTML=dayLabel(picked,picked===current);
+}
+function focusDate(iso){
+ // Keep automatic mode pinned and center the NZ date within the chronological scroll area.
+ var k=realTripDay(iso)||ORDER.find(function(k){
+  var a=k.split(".").map(Number);
+  return Date.UTC(a[1]===12?2026:2027,a[1]-1,a[0])>=Date.parse(iso);
+ })||ORDER[ORDER.length-1];
+ var row=pickerRows[k];
+ if(row)dayScroll.scrollTop=row.offsetTop+(row.offsetHeight-dayScroll.clientHeight)/2;
+}
+daysel.onclick=function(){
+ refreshNzDay();picker.showModal();focusDate(lastNzDate);
+};
+picker.querySelector(".daypickclose").onclick=function(){picker.close();};
+picker.addEventListener("click",function(e){if(e.target===picker)picker.close();});
+picker.addEventListener("close",function(){daysel.focus({preventScroll:true});});
+function refreshNzDay(){
+ var iso=nzIso();if(iso===lastNzDate)return;
+ lastNzDate=iso;syncPicker(iso);if(picked==="auto")renderToday();
+}
+function watchNzDay(){refreshNzDay();setTimeout(watchNzDay,60000-Date.now()%60000+30);}
+window.addEventListener("pageshow",refreshNzDay);
+window.addEventListener("focus",refreshNzDay);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshNzDay();});
 function renderToday(){
- var iso=nzIso(),v=sel.value,k=v,note="";
- if(v==="auto"){
-  if(iso<"2026-12-09"){var n=Math.round((Date.UTC(2026,11,9)-Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)))/864e5);tbox.innerHTML='<p><b>הטיול עוד לא התחיל.</b> נחיתה באוקלנד ב-9.12 (בעוד '+n+' ימים לפי התאריך בניו זילנד). אפשר לבחור יום ידנית.</p>';return;}
-  if(iso>"2027-02-20"){tbox.innerHTML='<p><b>הטיול הסתיים.</b></p>';return;}
+ var iso=nzIso(),k=picked;
+ if(picked==="auto"){
+  if(iso<TRIP_START){var n=Math.round((Date.UTC(2026,11,9)-Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)))/864e5);tbox.innerHTML='<p><b>הטיול עוד לא התחיל.</b> נחיתה באוקלנד ב-9.12 (בעוד '+n+' ימים לפי התאריך בניו זילנד). אפשר לבחור יום ידנית.</p>';return;}
+  if(iso>TRIP_END){tbox.innerHTML='<p><b>הטיול הסתיים.</b></p>';return;}
   k=keyOf(iso);if(!IDX[k]){tbox.innerHTML='<p>אין יום מתוכנן לתאריך '+k+'.</p>';return;}
  }
  var d=dayOf(k),pos=ORDER.indexOf(k),nx=ORDER[pos+1],h='<h3>'+E(d.d)+' · '+E(d.t)+'</h3>';
@@ -439,7 +517,7 @@ function renderToday(){
  h+='<div>'+d.pts.map(nav).join("")+'</div><div class="btnrow" id="tb"></div>';
  tbox.innerHTML=h;document.getElementById("tb").appendChild(btn("מסלול התחנה המלא",function(){openStop(IDX[k][0],IDX[k][1]);}));tbox.insertAdjacentHTML("beforeend",campOptions(d));
 }
-sel.onchange=renderToday;renderToday();
+watchNzDay();
 /* ---- הזמנות (מאוחד עם המשימות) ---- */
 function cnt(){var b=ITEMS.filter(function(it){return bget(it).st==="booked";}).length;tdSum.textContent="✅ משימות והזמנות ("+((window.nzA||0)+b)+"/"+(tdTot+ITEMS.length)+")";}
 window.nzCnt=cnt;
