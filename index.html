@@ -47,6 +47,13 @@ h1{font-size:1.35rem;margin:0 0 2px}
 .sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--muted);margin-bottom:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}
+.mapprogress{--map-past:#087b46;--map-now:#1758b4;--map-next:#ae5104}
+.mapprogress .legend{gap:4px 12px;margin-bottom:7px}
+.mapprogress-title{font-size:.86rem;font-weight:700;margin:0 0 3px}
+.map-past{fill:var(--map-past);background:var(--map-past)}
+.map-now{fill:var(--map-now);background:var(--map-now)}
+.map-next{fill:var(--map-next);background:var(--map-next)}
+#map .pin[data-map-progress="now"] circle{stroke-width:2.4}
 .mapbox{background:var(--sea);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 svg{display:block;width:100%;height:auto}
 .land{fill:var(--land);stroke:var(--coast);stroke-width:1}
@@ -128,7 +135,11 @@ html:has(#daypicker[open]){overflow:hidden}
 <div class="legend"><span><i style="background:var(--b)"></i>סגור / החלטה שלך</span><span><i style="background:var(--p)"></i>הצעה</span><span><i style="background:var(--o)"></i>אופציונלי</span></div>
 <div id="plus"></div>
 <details class="card" id="todo-sec"><summary id="tdsum">✅ משימות והזמנות</summary><div id="todo"></div></details>
+<section class="mapprogress" aria-labelledby="map-progress-title">
+<p class="mapprogress-title" id="map-progress-title">התקדמות לפי תאריכי המסלול בניו זילנד</p>
+<div class="legend"><span><i class="map-past"></i>תאריך עבר</span><span><i class="map-now"></i>בתכנון להיום</span><span><i class="map-next"></i>בהמשך המסלול</span></div>
 <div class="mapbox"><svg id="map" viewBox="0 0 400 510" role="img" aria-label="מפה סכמטית של ניו זילנד"></svg></div>
+</section>
 <div class="list" id="list"></div>
 <p class="foot">כוכב: ישנים תמיד באותו מקום ויוצאים לטיולי יום. נודד: כל לילה במקום אחר. המפה סכמטית. הנקודות מ-Google Maps שולבו לפי אזור בלבד, כי השמות לא נראו בצילומים. אין נסיעה בשבתות, והן מסומנות בכל תחנה. התאריכים בדרום תלויים במכירת הוואן.</p>
 </div>
@@ -187,7 +198,6 @@ var t2=el("text",{x:90,y:395,"class":"island"},svg);t2.textContent="האי הד�
 function routePin(s){var q=P(s.lat,s.lng);return [q[0]+(s.mx||0),q[1]+(s.my||0)];}
 for(var i=1;i<S.length;i++){var a=routePin(S[i-1]),b=routePin(S[i]);
  el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],"class":"route"+(S[i].ferry?" ferry":"")},svg);}
-var col={b:"var(--b)",p:"var(--p)",o:"var(--o)"};
 var M=["כוכב: 4 לילות באותו מלון","Bay of Islands, לילה ב-Tokerau Beach ב-14.12; ב-16.12 דרומה לחצי האי Whangaparāoa","חמישי חינם · שישי ושבת בתשלום","ראשון: לינה בטאופו, Hipapatua / Reid’s Farm · לינת שני מתוכננת שוב ב-Hipapatua / Reid’s Farm","הטרק: כל לילה במקום אחר. 25–26.12 כוכב","כוכב: 2 לילות","לילה אחד","כוכב: 3 לילות באותו אתר","כוכב: 2 לילות","מעבר, ולילה ב-Nelson","כוכב ב-Nelson או Motueka, אפשרות לטרק נודד ב-Abel Tasman","כוכב: 2 לילות ב-St Arnaud","לילה אחד","לילה אחד","כוכב ב-Franz Josef, ו-Fox כטיול יום","לילה אחד","כוכב: 3 לילות","כוכב, ו-Glenorchy כטיול יום","כוכב ב-Te Anau, ו-Milford כטיול יום ארוך","מעורב: לילות ב-Mt Cook ואז ב-Tekapo","כוכב: 3 לילות","כוכב: 4 לילות","כוכב, תלוי במכירת הוואן"];
 var D=["העיר הגדולה במדינה, בנויה על שדה געש רדום בין שני נמלים. מקום נוח להתארגנות, לקניית רכב וציוד.","הצפון הסובטרופי והוותיק של המדינה: Bay of Islands עם מאות איים, Waitangi שבו נחתמה אמנת הייסוד של המדינה, חולות ענק ו-90 Mile Beach ליד Cape Reinga, ומערות Waipū עם תולעים זוהרות, כניסה חינם.","לינת מעבר בחניון המיועד ב-Barry Curtis Park, ואז שני לילות בקיימברידג׳. בשבת נשארים עם הוואן בחניון ואפשר לצאת ברגל.","רוטורואה: Blue Spring, פארקים חינמיים ותצפית מרחוק על Pōhutu. ביום שני נשארים בטאופו: מפלי Huka, בריכות Wairakei Terraces והאגם.","הפארק הלאומי הראשון במדינה ואתר מורשת עולמית. נופי געש עם Mt Ngauruhoe (Mount Doom בסרטי שר הטבעות), Red Crater ואגמי Emerald.","עיר שנבנתה מחדש בסגנון ארט דקו אחרי רעידת האדמה ב-1931, באזור יין חשוב ושמש רוב השנה.","אגם מרוחק בלב Te Urewera, יער עתיק ושקט בארץ שבט Tūhoe, רחוק מהמסלולים העמוסים.","אחת הערים הראשונות בעולם שרואות את השמש בראשית השנה החדשה. אזור יין שרדונה וחופי גלישה.","בירת המדינה: קומפקטית ויצירתית, עם מוזיאון Te Papa, קפה מצוין ונמל ציורי. ידועה גם כבירת הרוח.","שיט של כשלוש וחצי שעות דרך מצר Cook ו-Marlborough Sounds, מהקטעים היפים בנסיעה.","מהאזורים השמשיים במדינה: חופים זהובים ומים טורקיז ב-Abel Tasman, וב-Golden Bay נופי Wharariki עם מערות וכלבי ים.","אגמי הרים שקטים בין יערות ושבילים, הרבה פחות עמוסים מהאתרים המפורסמים. מרכז הפעילות הוא אגם Rotoiti.","Pancake Rocks: סלעי גיר שנערמו כמו ערימות פנקייק, ו-Blowholes שמתפרצים בגאות.","עיר אבן הירקן (גרינסטון) של המאורים. Hokitika Gorge מתהדר במים בצבע טורקיז בהיר.","קרחונים שיורדים כמעט עד יער הגשם. ב-Lake Matheson משתקף הר Aoraki בבוקר שקט.","Haast Pass: מעבר הרים בין יער גשם בחוף לאגמים. Blue Pools עם נחל צלול בצבע כחול.","עיר אגם שקטה יותר מ-Queenstown, עם Roy’s Peak ועץ ה-Wanaka Tree שעומד בתוך האגם.","בירת ההרפתקאות של ניו זילנד על אגם Wakatipu מול הרי Remarkables. Glenorchy: נופי שר הטבעות, שבילים ואגמי הרים.","שער לפיורדלנד, אתר מורשת עולמית. Milford Sound הוא פיורד עם Mitre Peak ומפלים יורדים מהצוקים, ובדרך אליו תחנות צילום יפות.","ההר הגבוה במדינה, Aoraki, מול אגם Pukaki בצבע טורקיז חלבי. Tekapo הוא Dark Sky Reserve עם שמי כוכבים מהצלולים בעולם.","עיירה בהשפעה צרפתית בתוך מכתש געש שקוע. דולפיני Hector, מהנדירים בעולם, חיים במפרץ.","הרים שיורדים ישר לים. שייט לווייתנים כל השנה, כלבי ים ודולפינים, ואוכל ים טרי.","עיר שנבנתה מחדש אחרי רעידות האדמה ב-2010–2011: גנים בסגנון אנגלי, שיט בנהר Avon ואמנות רחוב."];
 var DAYS={
@@ -401,7 +411,7 @@ var SEG_ROUTE={"0":"https://www.google.com/maps/dir/?api=1&travelmode=driving&de
 S.forEach(function(s,i){
  var q=routePin(s);
  var g=el("g",{"class":"pin"},svg);
- el("circle",{cx:q[0],cy:q[1],r:7,fill:col[s.t]},g);
+ el("circle",{cx:q[0],cy:q[1],r:7},g);
  var tx=el("text",{x:q[0],y:q[1]},g);tx.textContent=i+1;
  g.addEventListener("click",function(){sel(i,true);});
  pins.push(g);
@@ -427,6 +437,26 @@ var IDX={},ORDER=[];
 Object.keys(DAYS).forEach(function(i){DAYS[i].forEach(function(d,j){var k=d.d.split(" · ")[0];if(!IDX[k]){IDX[k]=[+i,j];ORDER.push(k);}});});
 function dayOf(k){var a=IDX[k];return DAYS[a[0]][a[1]];}
 var TRIP_START="2026-12-09",TRIP_END="2027-02-20";
+function mapDate(day,month){
+ var year=month===12?TRIP_START.slice(0,4):TRIP_END.slice(0,4);
+ return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+}
+function mapRange(label){
+ var ends=label.split("–"),last=ends[ends.length-1].split("."),first=ends[0].split(".");
+ var end=mapDate(+last[0],+last[1]),start=mapDate(+first[0],+(first[1]||last[1]));
+ return [start,end];
+}
+var MAP_RANGES=S.map(function(s){return mapRange(s.d);});
+function syncMapProgress(iso){
+ var labels={past:"תאריך עבר",now:"בתכנון להיום",next:"בהמשך המסלול"};
+ pins.forEach(function(pin,i){
+  var range=MAP_RANGES[i],state=iso<range[0]?"next":iso>range[1]?"past":"now";
+  pin.setAttribute("data-map-progress",state);
+  pin.querySelector("circle").setAttribute("class","map-"+state);
+  var title=pin.querySelector("title")||el("title",{},pin);
+  title.textContent=S[i].n+" · "+labels[state];
+ });
+}
 var NZ_DATE=new Intl.DateTimeFormat("en-NZ",{timeZone:"Pacific/Auckland",year:"numeric",month:"2-digit",day:"2-digit"});
 function nzIso(){
  var p={};NZ_DATE.formatToParts(new Date()).forEach(function(part){p[part.type]=part.value;});
@@ -494,7 +524,7 @@ picker.addEventListener("click",function(e){if(e.target===picker)picker.close();
 picker.addEventListener("close",function(){daysel.focus({preventScroll:true});});
 function refreshNzDay(){
  var iso=nzIso();if(iso===lastNzDate)return;
- lastNzDate=iso;syncPicker(iso);if(picked==="auto")renderToday();
+ lastNzDate=iso;syncPicker(iso);syncMapProgress(iso);if(picked==="auto")renderToday();
 }
 function watchNzDay(){refreshNzDay();setTimeout(watchNzDay,60000-Date.now()%60000+30);}
 window.addEventListener("pageshow",refreshNzDay);
