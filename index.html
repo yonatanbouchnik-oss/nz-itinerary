@@ -122,6 +122,8 @@ html:has(#daypicker[open]){overflow:hidden}
 #daypicker button:focus-visible{outline:2px solid var(--p);outline-offset:-3px}
 #daypickdays{position:relative;overflow-y:auto;overscroll-behavior:contain;max-height:min(316px,45vh)}
 #daypickdays{max-height:min(316px,45dvh)}
+.shabbat-date{display:inline-block;padding:2px 7px;border-radius:6px;background:#f6d477;color:#4c3100;font-weight:750;white-space:nowrap}
+.shabbat-date-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tabs{display:flex;gap:5px;margin:0 0 10px}.tab{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 2px;font:inherit;font-size:.74rem;cursor:pointer;white-space:nowrap}.tab.on{background:var(--b);color:#fff;border-color:var(--b)}.bx h4{margin:8px 0 2px}
 .tot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.tot div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:.8rem}.tot b{display:block;font-size:1.1rem}.bar{height:6px;background:var(--b);border-radius:3px;margin-top:2px}
 
@@ -169,6 +171,7 @@ html:has(#daypicker[open]){overflow:hidden}
 .nd-detail [data-shift][hidden]{display:none}
 .nd-day[aria-pressed=true]{background:var(--desk-active);border-color:var(--desk-line);box-shadow:inset -3px 0 var(--desk-accent)}
 .nd-day-date{display:grid;place-items:center;min-height:34px;border-radius:6px;background:var(--desk-wash);color:var(--desk-accent);font-size:.76rem;font-weight:750;line-height:1.1}
+.nd-day-date.shabbat-date{padding:0;background:#f6d477;color:#4c3100}
 .nd-day-name{font-size:.79rem;font-weight:650;overflow-wrap:anywhere;min-width:0;line-height:1.32}
 .nd-today{display:block;font-size:.66rem;color:var(--desk-accent);line-height:1.2;margin-top:2px}
 .nd-today[hidden]{display:none}
@@ -632,9 +635,15 @@ var picker=document.createElement("dialog");picker.id="daypicker";picker.setAttr
 picker.innerHTML='<div class="daypickhead"><button type="button" class="daypickclose" aria-label="סגירה" autofocus>×</button><strong id="daypicktitle">בחירת תאריך</strong></div><div id="daypickauto"></div><div id="daypickdays" role="group" aria-label="תאריכי המסלול"></div>';
 todayB.appendChild(picker);
 var dayScroll=picker.querySelector("#daypickdays"),pickerRows={};
+function isShabbatDate(k){return / · שבת$/.test(dayOf(k).d);}
+function dateBadge(k,desktop){
+ var gold=isShabbatDate(k),number='<bdi dir="ltr"'+(!desktop&&gold?' class="shabbat-date"':'')+'>'+E(k)+'</bdi>';
+ if(!desktop)return number;
+ return '<span class="nd-day-date'+(gold?' shabbat-date':'')+'">'+number+(gold?' <span class="shabbat-date-sr">שבת</span>':'')+'</span>';
+}
 function dayLabel(k,marked){
  if(k==="auto")return autoText;
- return '<bdi dir="ltr">'+E(k)+'</bdi>'+E(dayOf(k).d.slice(k.length))+(marked?' <span class="daypickmark">(היום)</span>':'');
+ return dateBadge(k,false)+E(dayOf(k).d.slice(k.length))+(marked?' <span class="daypickmark">(היום)</span>':'');
 }
 function pickDay(k){picked=k;syncPicker(nzIso());picker.close();renderToday();}
 function addDay(k,where){
@@ -989,7 +998,7 @@ function initDesktopWorkspace(){
     g.onclick=function(){selectArea(i);};dates.appendChild(g);areaRows[i]=g;prev=i;
    }
    var b=document.createElement('button');b.type='button';b.className='nd-day';b.dataset.day=k;
-   b.innerHTML='<span class="nd-day-date"><bdi dir="ltr">'+E(k)+'</bdi></span><span class="nd-day-name">'+E(d.t)+'<small class="nd-today" hidden>היום בניו זילנד</small></span>';
+   b.innerHTML=dateBadge(k,true)+'<span class="nd-day-name">'+E(d.t)+'<small class="nd-today" hidden>היום בניו זילנד</small></span>';
    b.onclick=function(){selectDay(k,false,true);};dates.appendChild(b);dayRows[k]=b;
   });
  }
@@ -1027,7 +1036,7 @@ function initDesktopWorkspace(){
   root.querySelector('#nd-detail-title').textContent='סקירת האזור';
   root.querySelectorAll('[data-shift]').forEach(function(b){b.hidden=true;});
   var out='<div class="nd-meta"><span>'+region.days.length+' ימי טיול</span><span>· '+region.points.length+' תחנות על המפה</span></div><h2><bdi>'+E(S[areaId].n)+'</bdi></h2><h3>ימי הטיול באזור</h3>';
-  out+=region.days.map(function(k){return '<button type="button" class="nd-day nd-region-day" data-open-day="'+E(k)+'"><span class="nd-day-date"><bdi dir="ltr">'+E(k)+'</bdi></span><span class="nd-day-name"><bdi>'+E(dayOf(k).t)+'</bdi></span></button>';}).join('');
+  out+=region.days.map(function(k){return '<button type="button" class="nd-day nd-region-day" data-open-day="'+E(k)+'">'+dateBadge(k,true)+'<span class="nd-day-name"><bdi>'+E(dayOf(k).t)+'</bdi></span></button>';}).join('');
   out+='<details class="nd-more"><summary>כל התחנות באזור</summary><ol class="nd-stops">'+region.points.map(function(p,j){return '<li><button type="button" class="nd-stop" data-area-point="'+j+'" aria-pressed="false"><span class="nd-num">'+p.number+'</span><span><bdi>'+E(p.raw[1])+'</bdi></span></button></li>';}).join('')+'</ol></details>';
   detail.innerHTML=out;detail.scrollTop=0;
   detail.querySelectorAll('[data-open-day]').forEach(function(b){b.onclick=function(){selectDay(b.dataset.openDay,false,true);if(document.activeElement===document.body)dayRows[selKey].focus({preventScroll:true});};});
