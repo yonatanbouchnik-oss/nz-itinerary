@@ -218,6 +218,13 @@ html:has(#daypicker[open]){overflow:hidden}
 }
 @media (min-width:1080px) and (prefers-color-scheme:dark){:root:not([data-theme=light]).nzdesk-ready{--desk-paper:#1d2b26;--desk-ink:#e7efe9;--desk-muted:#b2c4bb;--desk-line:#3a5046;--desk-wash:#253a32;--desk-accent:#99dfc1;--desk-active:#294238;--desk-ocean:#153644;--desk-land:#293e33;--desk-coast:#57796a;--desk-grid:#6196a5;--desk-point:#529b84;--desk-halo:#e0eee7;--desk-selected:#1767b4;--desk-focus:#7bbcff}}
 @media (min-width:1080px){:root[data-theme=dark].nzdesk-ready{--desk-paper:#1d2b26;--desk-ink:#e7efe9;--desk-muted:#b2c4bb;--desk-line:#3a5046;--desk-wash:#253a32;--desk-accent:#99dfc1;--desk-active:#294238;--desk-ocean:#153644;--desk-land:#293e33;--desk-coast:#57796a;--desk-grid:#6196a5;--desk-point:#529b84;--desk-halo:#e0eee7;--desk-selected:#1767b4;--desk-focus:#7bbcff}}
+
+.day-options{margin:12px 0;padding:8px 11px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.day-options h4{font-size:inherit;margin:0 0 5px}
+.day-options ul{margin:0;padding-inline-start:1.2em}
+.day-options li+li{margin-top:5px}
+.day-options small{display:block;margin-top:6px;opacity:.8}
+.day-options .cn-links{margin:3px 0 0}
 </style>
 </head>
 <body>
@@ -417,11 +424,64 @@ Y("18.2 · חמישי","Hanmer Springs","Christchurch","טיול יום ל-Hanme
 Y("19.2 · שישי","מכירה וסידורים","Christchurch","מסיימים מכירת הוואן, מנקים ומארגנים תיקים.","Riverside Market",[["s","Christchurch",-43.5320,172.6360],["e","Riverside Market",-43.5330,172.6380]]),
 Y("20.2 · שבת","בלי נסיעה: יום יציאה","Christchurch","תאריך גמיש. שבת, לכן בלי נסיעה בוואן.","Christchurch",[["s","Christchurch",-43.5320,172.6360]])
 ];
+
+/* Additive South Island options; keyed by the existing day cards. */
+var SOUTH_DAY_OPTIONS={
+"4.1":{"food":[["Indian Kitchen Restaurant & Takeaway’s in Hope","Hope, Richmond","מסעדה הודית וטייק אוויי ליד ריצ׳מונד."]]},
+"6.1":{"walks":[["Bark Bay","יעד אפשרי ליום שביל החוף: אפשר לשלב קטע הליכה עם מונית מים. יש לבדוק מראש נקודות איסוף ושעות חזרה.","Bark Bay, Abel Tasman National Park","https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/abel-tasman-national-park/things-to-do/tracks/abel-tasman-coast-track/",false,"Bark Bay"],["Awaroa Bay","חלופה ל-Bark Bay, לא בנוסף. בדקו מראש מונית מים הלוך ושוב. אם התכנון כולל חציית שפך Awaroa, חוצים רק באור יום ובחלון השפל שמפרסם DOC.","Awaroa Bay, Abel Tasman National Park","https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/abel-tasman-national-park/things-to-do/tracks/abel-tasman-coast-track/tide-tables",false,"Awaroa Bay"]],"food":[["The Park Cafe Marahau","Marahau","בית קפה במאראהאו."],["Hooked Cafe","Marahau","בית קפה על קו המים במאראהאו."]]},
+"7.1":{"walks":[["Riuwaka Resurgence","עצירת הליכה קצרה אל המעיין לפני העלייה ל-Tākaka Hill, אם הדרך פתוחה.","Te Puna Wai o Riuwaka Resurgence, Riwaka","https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/kahurangi-national-park/things-to-do/tracks/te-puna-wai-o-riuwaka-resurgence/",true,"Riuwaka Resurgence"]]},
+"12.1":{"walks":[["Cape Foulwind","עצירה ליד וסטפורט, בדרך לפונקאיקי. מהחניה ב-Tauranga Bay כחצי שעה הלוך ושוב לתצפית על כלבי הים. אם הסטייה משאירה מספיק זמן להגיע ל-Pancake Rocks בחלון הגאות.","Tauranga Bay Seal Colony Car Park, Westport","https://www.doc.govt.nz/parks-and-recreation/places-to-go/west-coast/places/westport/things-to-do/tracks/cape-foulwind-walkway",true,"Cape Foulwind"]]},
+"14.1":{"walks":[["Alex knob track","חלופת יום מלאה למסלול הקצר בעמק הקרחון, לא תוספת אחרי ההגעה. מסלול מאומץ; רק אם יש יציאה מוקדמת, מספיק אור, מזג אוויר מתאים וכושר מתאים. אחרת שומרים על היום המקורי.","Alex Knob Track Car Park, Franz Josef","https://www.doc.govt.nz/parks-and-recreation/places-to-go/west-coast/places/westland-tai-poutini-national-park/things-to-do/tracks/alex-knob-track/",false,"Alex knob track"]],"food":[["SnakeBite Brewery","Franz Josef","מסעדה ובר בפרנץ ג׳וזף."]]},
+"15.1":{"food":[["SnakeBite Brewery","Franz Josef","מסעדה ובר בפרנץ ג׳וזף."]]},
+"16.1":{"food":[["SnakeBite Brewery","Franz Josef","מסעדה ובר בפרנץ ג׳וזף."]]},
+"17.1":{"walks":[["Fantail Falls","עצירה קצרה לצד SH6, אחרי Thunder Creek Falls ולפני Blue Pools.","Fantail Falls, Haast Pass Highway","",true,"Fantail Falls"]]},
+"18.1":{"food":[["BUN&SHELL · House of Birria","Wānaka","מסעדת ביריה."],["Scroggin Bakehouse","Wānaka","מאפייה ברחוב הלוויק."],["Scroggin Coffee and Eatery","Wānaka","בית קפה ברחוב ארדמור. נקודה נפרדת מהמאפייה."],["Kai Whakapai Eatery & Craft Beer Bar","Wānaka","מסעדה ובר."]]},
+"19.1":{"walks":[["Isthmus Peak","חלופה ל-Roy’s Peak, לא בנוסף. מסלול תלול וממושך עם תצפית על שני האגמים, רק במזג אוויר מתאים ואחרי בדיקת מצב השביל.","Isthmus Peak Track Car Park, Lake Hāwea","https://www.doc.govt.nz/parks-and-recreation/places-to-go/otago/places/wanaka-area/things-to-do/isthmus-peak-track",false,"Isthmus Peak"]],"food":[["BUN&SHELL · House of Birria","Wānaka","מסעדת ביריה."],["Scroggin Bakehouse","Wānaka","מאפייה ברחוב הלוויק."],["Scroggin Coffee and Eatery","Wānaka","בית קפה ברחוב ארדמור. נקודה נפרדת מהמאפייה."],["Kai Whakapai Eatery & Craft Beer Bar","Wānaka","מסעדה ובר."]]},
+"20.1":{"walks":[["Aspiring Hut","חלופה ל-Rob Roy או Lake Hāwea: הליכה של כ-4–5 שעות הלוך ושוב לבקתה בעמק מטוקיטוקי. מתחילים ב-Raspberry Creek; בודקים את דרך הגישה הלא סלולה, כולל מעברי המים, והתאמתה לרכב, לפני יציאה.","Raspberry Creek Car Park, Matukituki Valley","https://www.doc.govt.nz/parks-and-recreation/places-to-go/otago/places/mount-aspiring-national-park/things-to-do/huts/aspiring-hut",false,"Raspberry Creek Car Park"]],"food":[["BUN&SHELL · House of Birria","Wānaka","מסעדת ביריה."],["Scroggin Bakehouse","Wānaka","מאפייה ברחוב הלוויק."],["Scroggin Coffee and Eatery","Wānaka","בית קפה ברחוב ארדמור. נקודה נפרדת מהמאפייה."],["Kai Whakapai Eatery & Craft Beer Bar","Wānaka","מסעדה ובר."]]},
+"21.1":{"food":[["The Boat Shed Bakery","Frankton, Queenstown","מאפייה במרינה של פרנקטון."],["The Boat Shed Cafe","Frankton, Queenstown","בית קפה ליד המרינה, בכתובת נפרדת מהמאפייה."],["Taco's Land","Queenstown CBD","מסעדת טאקו."],["Bella Cucina","Queenstown CBD","מסעדה איטלקית."],["Caribe Latin Kitchen","Queenstown CBD","מסעדה לטינו-אמריקאית."],["Yonder","Queenstown CBD","בית קפה ומסעדה."]]},
+"22.1":{"food":[["Taco's Land","Queenstown CBD","מסעדת טאקו."],["Bella Cucina","Queenstown CBD","מסעדה איטלקית."],["Caribe Latin Kitchen","Queenstown CBD","מסעדה לטינו-אמריקאית."],["Yonder","Queenstown CBD","בית קפה ומסעדה."]]},
+"23.1":{"food":[["Taco's Land","Queenstown CBD","מסעדת טאקו."],["Bella Cucina","Queenstown CBD","מסעדה איטלקית."],["Caribe Latin Kitchen","Queenstown CBD","מסעדה לטינו-אמריקאית."],["Yonder","Queenstown CBD","בית קפה ומסעדה."]]},
+"24.1":{"food":[["Taco's Land","Queenstown CBD","מסעדת טאקו."],["Bella Cucina","Queenstown CBD","מסעדה איטלקית."],["Caribe Latin Kitchen","Queenstown CBD","מסעדה לטינו-אמריקאית."],["Yonder","Queenstown CBD","בית קפה ומסעדה."]]},
+"25.1":{"food":[["The Boat Shed Bakery","Frankton, Queenstown","מאפייה במרינה של פרנקטון."],["The Boat Shed Cafe","Frankton, Queenstown","בית קפה ליד המרינה, בכתובת נפרדת מהמאפייה."],["Taco's Land","Queenstown CBD","מסעדת טאקו."],["Bella Cucina","Queenstown CBD","מסעדה איטלקית."],["Caribe Latin Kitchen","Queenstown CBD","מסעדה לטינו-אמריקאית."],["Yonder","Queenstown CBD","בית קפה ומסעדה."],["Fergbutcher","Arrowtown","קצבייה ומעדנייה בארוטאון. מתאים ב-25 בינואר."]]},
+"27.1":{"walks":[["Lake Gunn","האפשרות הקצרה ליד כביש מילפורד: כ-45 דקות הליכה, רק אם יש מרווח לפני או אחרי השיט. לא על חשבון הצ׳ק-אין.","Lake Gunn Nature Walk Car Park, Milford Road","https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/things-to-do/tracks/lake-gunn-nature-walk",false,"Lake Gunn"],["Key Summit / Key Summit Trail","חלופה ארוכה ל-Lake Gunn או Lake Marian. רק אם יש חלון מספיק בין הנסיעה והשיט, ובמזג אוויר טוב; לא משלבים את שני המסלולים הארוכים.","The Divide Car Park, Milford Road","https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/things-to-do/tracks/routeburn-track-key-summit-track/",false,"The Divide Car Park"],["Lake Marian / Lake Marian Track","חלופה ל-Key Summit, לא בנוסף. העלייה לאגם תלולה ועלולה להיות בוצית. רק אם יש מספיק אור וזמן לצד השיט, והשביל והתנאים מתאימים לניסיון שלכם. אם לא, אפשר להסתפק במפלים.","Lake Marian Car Park, Hollyford Road","https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/things-to-do/tracks/lake-marian-track",false,"Lake Marian / Lake Marian Track"]]},
+"31.1":{"walks":[["Peter's Lookout","עצירת תצפית קצרה על אגם פוקאקי בדרך ל-Aoraki, אם יש זמן ביום הנסיעה הארוך.","Peter’s Lookout, Lake Pukaki","",true,"Peter's Lookout"]],"food":[["Mint Folk & Co","Twizel","בית קפה בטוויזל, על הדרך ב-31 בינואר."]]},
+"2.2":{"walks":[["Sealy Tarns Viewpoint","אופציה מאומצת של כמה שעות, עם כ-2,200 מדרגות. בוחרים בה במקום אחת ההליכות הקצרות אם צריך, במזג אוויר טוב בלבד ואחרי בדיקת מצב השביל.","White Horse Hill Car Park, Aoraki Mount Cook","https://www.doc.govt.nz/parks-and-recreation/places-to-go/canterbury/places/aoraki-mount-cook-national-park/things-to-do/tracks/sealy-tarns-track/",false,"White Horse Hill Car Park"]]},
+"5.2":{"walks":[["Lake Alexandrina","עצירה קצרה באגם ליד טקאפו ביום הגמיש. אם בוחרים בה אפשר לשלב לפני הבריכות, בלי לשנות את הלינה.","Lake Alexandrina, Canterbury","",true,"Lake Alexandrina"]]},
+"10.2":{"food":[["Bus Stop Cafe Kaikoura","Kaikōura","בית קפה בעיירה."]]},
+"11.2":{"food":[["Bus Stop Cafe Kaikoura","Kaikōura","בית קפה בעיירה."]]},
+"12.2":{"walks":[["Mt Fyffe Hut","כחמש שעות הלוך ושוב לפי DOC. מתחילים ב-Mt Fyffe Carpark (הנעיצה השנייה). חלופה ארוכה ליום החוף, לא מוסיפים אם אין מספיק אור וזמן לצד העצירות שכבר בתכנית.","Mt Fyffe Carpark, Kaikōura","https://www.doc.govt.nz/parks-and-recreation/places-to-go/marlborough/places/ka-whata-tu-o-rakihouia-clarence/things-to-do/tracks/mt-fyffe-hutkowhai-saddle-route",false,"Mt Fyffe Carpark"]],"food":[["Bus Stop Cafe Kaikoura","Kaikōura","בית קפה בעיירה."]]},
+"13.2":{"food":[["Bus Stop Cafe Kaikoura","Kaikōura","בית קפה בעיירה."]]},
+"14.2":{"food":[["Yogo Puzzle","Christchurch Central City","חנות פרוזן יוגורט."],["Belle (coffee - food - people)","Christchurch Central City","בית קפה."],["Grizzly Baked Goods","Christchurch Central City","מאפייה."],["Fika","Christchurch Central City","בית קפה."],["Muy Muy","Christchurch Central City","מסעדה מקסיקנית."]]},
+"15.2":{"walks":[["New Regent Street Precinct","הליכה קצרה ברחוב ההיסטורי במרכז, שאפשר לשלב ברגל ליד Cardboard Cathedral.","New Regent Street Precinct, Christchurch Central City","",true,"New Regent Street Precinct"]],"food":[["Yogo Puzzle","Christchurch Central City","חנות פרוזן יוגורט."],["Belle (coffee - food - people)","Christchurch Central City","בית קפה."],["Grizzly Baked Goods","Christchurch Central City","מאפייה."],["Fika","Christchurch Central City","בית קפה."],["Muy Muy","Christchurch Central City","מסעדה מקסיקנית."]]},
+"16.2":{"food":[["Yogo Puzzle","Christchurch Central City","חנות פרוזן יוגורט."],["Belle (coffee - food - people)","Christchurch Central City","בית קפה."],["Grizzly Baked Goods","Christchurch Central City","מאפייה."],["Fika","Christchurch Central City","בית קפה."],["Muy Muy","Christchurch Central City","מסעדה מקסיקנית."]]},
+"17.2":{"food":[["Yogo Puzzle","Christchurch Central City","חנות פרוזן יוגורט."],["Belle (coffee - food - people)","Christchurch Central City","בית קפה."],["Grizzly Baked Goods","Christchurch Central City","מאפייה."],["Fika","Christchurch Central City","בית קפה."],["Muy Muy","Christchurch Central City","מסעדה מקסיקנית."]]},
+"18.2":{"food":[["Yogo Puzzle","Christchurch Central City","חנות פרוזן יוגורט."],["Belle (coffee - food - people)","Christchurch Central City","בית קפה."],["Grizzly Baked Goods","Christchurch Central City","מאפייה."],["Fika","Christchurch Central City","בית קפה."],["Muy Muy","Christchurch Central City","מסעדה מקסיקנית."]]},
+"19.2":{"food":[["Yogo Puzzle","Christchurch Central City","חנות פרוזן יוגורט."],["Belle (coffee - food - people)","Christchurch Central City","בית קפה."],["Grizzly Baked Goods","Christchurch Central City","מאפייה."],["Fika","Christchurch Central City","בית קפה."],["Muy Muy","Christchurch Central City","מסעדה מקסיקנית."]]},
+"20.2":{"food":[["Yogo Puzzle","Christchurch Central City","חנות פרוזן יוגורט."],["Belle (coffee - food - people)","Christchurch Central City","בית קפה."],["Grizzly Baked Goods","Christchurch Central City","מאפייה."],["Fika","Christchurch Central City","בית קפה."],["Muy Muy","Christchurch Central City","מסעדה מקסיקנית."]]}
+};
+function southDayOptions(d){return SOUTH_DAY_OPTIONS[d.d.split(" · ")[0]]||{};}
+function southMapLink(query,label,directions){
+ return campLink("https://www.google.com/maps/"+(directions?"dir/?api=1&destination=":"search/?api=1&query=")+encodeURIComponent(query+", New Zealand"),label);
+}
+function renderSouthWalks(d){
+ var a=southDayOptions(d).walks;if(!a)return "";
+ return '<section class="day-options day-walks" aria-label="מסלולים ועצירות לבחירה"><h4>מסלולים ועצירות לבחירה</h4><ul>'+a.map(function(x){
+  return '<li><bdi><b>'+campEsc(x[0])+'</b></bdi><div>'+campEsc(x[1])+'</div><div class="cn-links">'+southMapLink(x[2],"ניווט: "+campEsc(x[5]),true)+(x[3]?" "+campLink(x[3],"מידע מ-DOC"):"")+'</div></li>';
+ }).join("")+'</ul></section>';
+}
+function renderSouthFood(d){
+ var a=southDayOptions(d).food;if(!a)return "";
+ return '<section class="day-options day-food" aria-label="אופציות אוכל באזור"><h4>אופציות אוכל באזור</h4><ul>'+a.map(function(x){
+  return '<li><bdi>'+southMapLink(x[0]+", "+x[1],campEsc(x[0]),false)+'</bdi><span> · '+campEsc(x[2])+'</span></li>';
+ }).join("")+'</ul><small>אופציות, לא עצירות קבועות. בדקו שעות פתיחה לפני הגעה, במיוחד בשבת.</small></section>';
+}
+
 function dayTasks(d,pts){
  var box=document.getElementById("dtl"),K="nzDay:"+d.d,ST={c:{},x:[]};
  try{var r=JSON.parse(localStorage.getItem(K)||"null");if(r)ST=r;}catch(e){}
  ST.c=ST.c||{};ST.x=ST.x||[];
  var sc1516=d.d.indexOf("15.12")===0||d.d.indexOf("16.12")===0;var base=pts.map(function(p,j){var l=p[0]==="s"?(sc1516&&j===0?"יציאה: ":"לינה: "):({r:"יציאה: ",a:"לבקר: ",e:"לאכול: ",q:"מקלחת: ",g:"קניות: "})[p[0]];return[p[4]||j,l+p[1]];});
+ (southDayOptions(d).walks||[]).forEach(function(w){if(w[4])base.push(["south-option:"+w[0],"אופציונלי: "+w[0]]);});
  function save(){try{localStorage.setItem(K,JSON.stringify(ST));}catch(e){}}
  function row(txt,on,fn,del){var l=document.createElement("label");l.className="tdl"+(on?" done":"");var c=document.createElement("input");c.type="checkbox";c.checked=on;var s=document.createElement("span");s.style.flex="1";s.textContent=txt;c.onchange=function(){fn(c.checked);save();draw();};l.appendChild(c);l.appendChild(s);if(del){var b=document.createElement("a");b.textContent="✕";b.href="#";b.onclick=function(e){e.preventDefault();del();save();draw();};l.appendChild(b);}box.appendChild(l);}
  function draw(){
@@ -464,7 +524,7 @@ function openStop(i){
   function X(g){return 200+(g-(mnL+mxL)/2)*cs*k;}function Y(a){return 140-(a-(mnA+mxA)/2)*k;}
   var h='<div class="ovh"><button class="back" id="bk">‹ חזרה</button><span class="ovt">'+S[i].n+'</span></div><div class="ill">'+ill(i,100)+'</div><div class="chips">';
   days.forEach(function(x,j){h+='<button class="chip'+(j===cur?' on':'')+'" data-j="'+j+'">'+x.d.split(" · ")[0]+'</button>';});
-  h+='</div><div class="card dc"><h3>'+d.d+' · '+d.t+'</h3><p>🛏 <b>לינה:</b> '+d.sl+'</p>'+(d.walk?'':campOptions(d))+(d.plan?renderDayPlan(d):'<p>🥾 <b>מטיילים:</b> '+d.do+'</p>')+showerLink(d)+walkLink(d)+planLinks(d)+(d.walk?campOptions(d):'')+'<p>🍽 <b>אוכל:</b> '+d.ea+'</p><div class="pl">';
+  h+='</div><div class="card dc"><h3>'+d.d+' · '+d.t+'</h3><p>🛏 <b>לינה:</b> '+d.sl+'</p>'+(d.walk?'':campOptions(d))+(d.plan?renderDayPlan(d):'<p>🥾 <b>מטיילים:</b> '+d.do+'</p>')+showerLink(d)+walkLink(d)+planLinks(d)+renderSouthWalks(d)+(d.walk?campOptions(d):'')+'<p>🍽 <b>אוכל:</b> '+d.ea+'</p>'+renderSouthFood(d)+'<div class="pl">';
   var sc1516b=d.d.indexOf("15.12")===0||d.d.indexOf("16.12")===0;pts.forEach(function(p,j){var ic=sc1516b&&j===0&&p[0]==="s"?"🚩":ICON[p[0]];var im=p[5];if(!im&&/^https:\/\/\S+\.(jpe?g|png|webp)$/i.test(p[4]||""))im=p[4];var lb="🖼 תמונה ‹";if(!im){im="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(p[1].replace(/ \(.*\)/,"")+" New Zealand");lb="🖼 תמונות ‹";}h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><a href="https://www.google.com/maps/search/?api=1&query='+p[2]+','+p[3]+'" target="_blank" rel="noopener">'+ic+' '+p[1]+' ‹</a><a href="'+im+'" target="_blank" rel="noopener" style="white-space:nowrap">'+lb+'</a></div>';});
   h+='</div></div><div class="card dc" id="dtl" style="margin-top:10px"></div><p class="foot">המיקומים משוערים. כדאי לבדוק שעות פתיחה ולהזמין מראש לפני.</p>';
   ovi.innerHTML=h;
@@ -630,7 +690,7 @@ function renderToday(){
   k=keyOf(iso);if(!IDX[k]){tbox.innerHTML='<p>אין יום מתוכנן לתאריך '+k+'.</p>';return;}
  }
  var d=dayOf(k),pos=ORDER.indexOf(k),nx=ORDER[pos+1],h='<h3>'+E(d.d)+' · '+E(d.t)+'</h3>';
- h+='<p>🛏 <b>ישנים:</b> '+E(d.sl)+'</p>'+(d.plan?renderDayPlan(d):'<p>🥾 <b>היום:</b> '+E(d["do"])+'</p>')+showerLink(d)+walkLink(d)+planLinks(d)+'<p>🍽 <b>אוכל:</b> '+E(d.ea)+'</p>';
+ h+='<p>🛏 <b>ישנים:</b> '+E(d.sl)+'</p>'+(d.plan?renderDayPlan(d):'<p>🥾 <b>היום:</b> '+E(d["do"])+'</p>')+showerLink(d)+walkLink(d)+planLinks(d)+renderSouthWalks(d)+'<p>🍽 <b>אוכל:</b> '+E(d.ea)+'</p>'+renderSouthFood(d);
  if(nx==="19.12"){h+='<p>➡️ <b>מחר (19.12):</b> נשארים ב-Cambridge TOP 10, בלי נסיעה בוואן.</p>';}
  else if(k==="19.12"){h+='<p>➡️ <b>מחר (20.12):</b> מסלול ההמשך מקיימברידג׳ עודכן באתר.</p>';}
  else if(nx){var nd=dayOf(nx),sp=nd.routeVia?null:nd.pts.filter(function(p){return p[0]==="s";})[0]||nd.pts[0];h+='<p>➡️ <b>הנסיעה הבאה ('+E(nx)+'):</b> '+E(nd.t)+' · לינה: '+E(nd.sl)+(sp?'<br>'+nav(sp):'')+'</p>';}
@@ -915,7 +975,7 @@ function initDesktopWorkspace(){
   else out+='<p>אין נקודות מסומנות ליום הזה.</p>';
   var camps=campOptions(d);
   if(camps)out+='<details class="nd-more" open><summary>אפשרויות לינה ומסלולי ניווט</summary>'+camps+'</details>';
-  out+='<details class="nd-more"><summary>מה עושים, אוכל וקישורים</summary>'+(d.plan?renderDayPlan(d):'<p>'+E(d.do)+'</p>')+showerLink(d)+walkLink(d)+planLinks(d)+'<p><b>אוכל:</b> '+E(d.ea)+'</p>'+ps.map(function(p){var l=photoLink(p.raw);return l?'<p>'+E(p.raw[1])+' · '+l+'</p>':'';}).join('')+'</details><button type="button" class="nd-legacy">כל פרטי היום והמשימות</button>';
+  out+='<details class="nd-more"><summary>מה עושים, אוכל וקישורים</summary>'+(d.plan?renderDayPlan(d):'<p>'+E(d.do)+'</p>')+showerLink(d)+walkLink(d)+planLinks(d)+renderSouthWalks(d)+'<p><b>אוכל:</b> '+E(d.ea)+'</p>'+renderSouthFood(d)+ps.map(function(p){var l=photoLink(p.raw);return l?'<p>'+E(p.raw[1])+' · '+l+'</p>':'';}).join('')+'</details><button type="button" class="nd-legacy">כל פרטי היום והמשימות</button>';
   detail.innerHTML=out;detail.scrollTop=0;
   detail.querySelectorAll('[data-point]').forEach(function(b){b.onclick=function(){selectPin(+b.dataset.point,false);};});
   detail.querySelector('.nd-legacy').onclick=function(){openStop(idx[0],idx[1]);};
